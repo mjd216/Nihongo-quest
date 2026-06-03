@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nihongo Quest - Japanese to English Learning Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #4ECDC4;
+            --accent: #FFE66D;
+            --dark: #2C3E50;
+            --light: #F7F9FC;
+            --success: #2ECC71;
+            --warning: #F39C12;
+            --shadow: 0 4px 15px rgba(0,0,0,0.1);
+            --shadow-hover: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+
+        .header .subtitle {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .stat-item {
+            background: var(--light);
+            padding: 10px 20px;
+            border-radius: 15px;
+            text-align: center;
+            min-width: 120px;
+        }
+
+        .stat-item .label {
+            font-size: 0.75rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-item .value {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--dark);
+        }
+
+        .level-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .level-beginner { background: var(--success); }
+        .level-intermediate { background: var(--warning); }
+        .level-advanced { background: var(--primary); }
+
+        .menu-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .menu-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 15px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            color: var(--dark);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .menu-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .menu-btn.active {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .game-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            position: relative;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .bounce { animation: bounce 0.5s ease; }
+        .shake { animation: shake 0.4s ease; }
+
+        .flashcard-display {
+            margin: 30px 0;
+        }
+
+        .japanese-text {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .english-text {
+            font-size: 1.8rem;
+            color: var(--dark);
+            margin-bottom: 20px;
+            min-height: 40px;
+        }
+
+        .english-text.hidden {
+            color: #ddd;
+            background: #f0f0f0;
+            border-radius: 10px;
+            padding: 5px 20px;
+            display: inline-block;
+        }
+
+        .difficulty-dots {
+            margin: 15px 0;
+        }
+
+        .dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin: 0 3px;
+            background: #ddd;
+        }
+
+        .dot.active {
+            background: var(--secondary);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+
+        .action-btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .btn-speak {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-mic {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+        }
+
+        .btn-mic.listening {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 87, 108, 0.4); }
+            50% { box-shadow: 0 0 0 15px rgba(245, 87, 108, 0); }
+        }
+
+        .btn-know {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+        }
+
+        .btn-reveal {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .feedback {
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 15px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .feedback.info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .progress-section {
+            margin: 20px 0;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .mc-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        .mc-option {
+            padding: 18px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            background: white;
+            text-align: left;
+        }
+
+        .mc-option:hover {
+            border-color: var(--secondary);
+            background: #f0fffe;
+            transform: translateX(5px);
+        }
+
+        .mc-option.correct {
+            border-color: var(--success);
+            background: #d4edda;
+        }
+
+        .mc-option.incorrect {
+            border-color: var(--primary);
+            background: #f8d7da;
+        }
+
+        .mc-option.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .typing-input {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.2rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+
+        .typing-input:focus {
+            outline: none;
+            border-color: var(--secondary);
+        }
+
+        .typing-input.correct {
+            border-color: var(--success);
+            background: #d4edda;
+        }
+
+        .typing-input.incorrect {
+            border-color: var(--primary);
+            background: #f8d7da;
+        }
+
+        .sentence-container {
+            min-height: 60px;
+            background: #f8f9fa;
+            border: 2px dashed #ccc;
+            border-radius: 15px;
+            padding: 15px;
+            margin: 20px 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .word-card {
+            padding: 12px 18px;
+            background: white;
+            border: 2px solid var(--secondary);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            font-weight: 600;
+            user-select: none;
+            box-shadow: var(--shadow);
+        }
+
+        .word-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .word-card.selected {
+            background: var(--secondary);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .word-card.in-sentence {
+            background: var(--accent);
+            border-color: var(--warning);
+        }
+
+        .word-pool {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+            min-height: 60px;
+        }
+
+        .sentence-built {
+            font-size: 1.3rem;
+            color: var(--dark);
+            margin: 15px 0;
+            min-height: 40px;
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 10px;
+        }
+
+        .instructions {
+            background: #e8f4f8;
+            border-left: 4px solid var(--secondary);
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 15px 15px 0;
+            text-align: left;
+        }
+
+        .instructions h3 {
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+
+        .instructions ul {
+            margin-left: 20px;
+            color: #555;
+        }
+
+        .instructions li {
+            margin: 5px 0;
+        }
+
+        .completion-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .completion-screen .trophy {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            animation: bounce 1s ease infinite;
+        }
+
+        .completion-screen h2 {
+            font-size: 2rem;
+            color: var(--dark);
+            margin-bottom: 15px;
+        }
+
+        .completion-screen p {
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+        }
+
+        .warning-banner {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .warning-banner.show {
+            display: block;
+        }
+
+        @media (max-width: 600px) {
+            .app-container {
+                padding: 10px;
+            }
+
+            .header h1 {
+                font-size: 1.4rem;
+            }
+
+            .japanese-text {
+                font-size: 1.5rem;
+            }
+
+            .english-text {
+                font-size: 1.4rem;
+            }
+
+            .action-btn {
+                padding: 12px 18px;
+                font-size: 0.9rem;
+            }
+
+            .game-card {
+                padding: 20px;
+            }
+
+            .menu-btn {
+                padding: 10px 15px;
+                font-size: 0.85rem;
+            }
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            animation: confetti-fall 3s linear forwards;
+            z-index: 1000;
+        }
+
+        @keyframes confetti-fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .hidden-section {
+            display: none;
+        }
+
+        .hidden-section.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <h1>Nihongo Quest</h1>
+            <p class="subtitle">Master English through Japanese!</p>
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="label">Level</div>
+                    <div class="value"><span id="level-badge" class="level-badge level-beginner">Beginner</span></div>
+                </div>
+                <div class="stat-item">
+                    <div class="label">Mastered</div>
+                    <div class="value"><span id="mastered-count">0</span> / <span id="total-count">100</span></div>
+                </div>
+                <div class="stat-item">
+                    <div class="label">Streak</div>
+                    <div class="value">&#x1F525; <span id="streak-count">0</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-bar">
+            <button class="menu-btn active" onclick="switchGame('flashcard')">&#x1F3B4; Flashcards</button>
+            <button class="menu-btn" onclick="switchGame('multiplechoice')">&#x1F3AF; Multiple Choice</button>
+            <button class="menu-btn" onclick="switchGame('typing')">&#x2328;&#xFE0F; Typing</button>
+            <button class="menu-btn" onclick="switchGame('reorder')">&#x1F9E9; Sentence Builder</button>
+        </div>
+
+        <div id="warning-banner" class="warning-banner">
+            &#x26A0;&#xFE0F; Speech recognition is not supported in your browser. You can still use listening and other features!
+        </div>
+
+        <div id="flashcard-game" class="hidden-section active">
+            <div class="game-card">
+                <div class="difficulty-dots" id="flashcard-dots"></div>
+                <div class="flashcard-display">
+                    <div class="japanese-text" id="fc-japanese"></div>
+                    <div class="english-text hidden" id="fc-english"></div>
+                </div>
+                <div class="feedback" id="fc-feedback"></div>
+                <div class="action-buttons">
+                    <button class="action-btn btn-speak" onclick="speakCurrent()">&#x1F50A; Listen (Slow)</button>
+                    <button class="action-btn btn-mic" id="mic-btn" onclick="startSpeechRecognition()">&#x1F3A4; Speak</button>
+                    <button class="action-btn btn-reveal" onclick="revealAnswer()">&#x1F441;&#xFE0F; Reveal</button>
+                </div>
+                <div class="action-buttons">
+                    <button class="action-btn btn-know" onclick="markKnown()">&#x2705; I Know This!</button>
+                    <button class="action-btn btn-next" onclick="nextFlashcard()">&#x23ED;&#xFE0F; Next</button>
+                </div>
+                <div class="progress-section">
+                    <div class="progress-label">
+                        <span>Session Progress</span>
+                        <span id="fc-progress-text">0 / 5</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="fc-progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="instructions">
+                <h3>&#x1F3B4; How to Play Flashcards</h3>
+                <ul>
+                    <li>Look at the Japanese word and try to say the English translation</li>
+                    <li>Click "Listen (Slow)" to hear the pronunciation at a slower, easier pace</li>
+                    <li>Click "Speak" and say the English word (microphone required)</li>
+                    <li>Click "Reveal" to see the answer</li>
+                    <li>Click "I Know This!" when you have mastered the word</li>
+                    <li>Every 5 mastered words, difficulty increases!</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="multiplechoice-game" class="hidden-section">
+            <div class="game-card">
+                <div class="difficulty-dots" id="mc-dots"></div>
+                <div class="japanese-text" id="mc-japanese"></div>
+                <p style="color: #888; margin: 10px 0;">Choose the correct English translation:</p>
+                <div class="mc-options" id="mc-options"></div>
+                <div class="feedback" id="mc-feedback"></div>
+                <div class="progress-section">
+                    <div class="progress-label">
+                        <span>Score</span>
+                        <span id="mc-score">0 / 0</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="mc-progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="instructions">
+                <h3>&#x1F3AF; How to Play Multiple Choice</h3>
+                <ul>
+                    <li>Read the Japanese word/phrase</li>
+                    <li>Select the correct English translation from the options</li>
+                    <li>Green = Correct, Red = Try again!</li>
+                    <li>Build your streak for bonus points!</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="typing-game" class="hidden-section">
+            <div class="game-card">
+                <div class="difficulty-dots" id="typing-dots"></div>
+                <div class="japanese-text" id="typing-japanese"></div>
+                <p style="color: #888; margin: 10px 0;">Type the English translation:</p>
+                <input type="text" class="typing-input" id="typing-input" placeholder="Type here..." onkeypress="handleTypingKeypress(event)">
+                <div class="action-buttons">
+                    <button class="action-btn btn-speak" onclick="speakTypingTarget()">&#x1F50A; Listen to Answer (Slow)</button>
+                    <button class="action-btn btn-next" onclick="checkTyping()">&#x2713; Check</button>
+                </div>
+                <div class="feedback" id="typing-feedback"></div>
+                <div class="progress-section">
+                    <div class="progress-label">
+                        <span>Score</span>
+                        <span id="typing-score">0 / 0</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="typing-progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="instructions">
+                <h3>&#x2328;&#xFE0F; How to Play Typing</h3>
+                <ul>
+                    <li>Read the Japanese text carefully</li>
+                    <li>Type the exact English translation</li>
+                    <li>Punctuation and capitalization do not matter</li>
+                    <li>Press Enter or click Check to submit</li>
+                    <li>Click "Listen" if you need a hint (spoken slowly)!</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="reorder-game" class="hidden-section">
+            <div class="game-card">
+                <div class="difficulty-dots" id="reorder-dots"></div>
+                <div class="japanese-text" id="reorder-japanese"></div>
+                <p style="color: #888; margin: 10px 0;">Build the English sentence by clicking words in order:</p>
+                <div class="sentence-built" id="sentence-built">Click words below to build the sentence...</div>
+                <div class="word-pool" id="word-pool"></div>
+                <div class="action-buttons">
+                    <button class="action-btn btn-reveal" onclick="resetSentence()">&#x1F504; Reset</button>
+                    <button class="action-btn btn-next" onclick="checkSentence()">&#x2713; Check</button>
+                </div>
+                <div class="feedback" id="reorder-feedback"></div>
+                <div class="progress-section">
+                    <div class="progress-label">
+                        <span>Score</span>
+                        <span id="reorder-score">0 / 0</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="reorder-progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="instructions">
+                <h3>&#x1F9E9; How to Play Sentence Builder</h3>
+                <ul>
+                    <li>Read the Japanese sentence</li>
+                    <li>Click the English word cards in the correct order</li>
+                    <li>Build the complete English sentence</li>
+                    <li>Click "Reset" to start over</li>
+                    <li>Click "Check" when you think it is correct</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="completion-screen" class="hidden-section">
+            <div class="game-card completion-screen">
+                <div class="trophy">&#x1F3C6;</div>
+                <h2>Congratulations!</h2>
+                <p>You have mastered all <span id="completion-count">100</span> items!<br>You have gone from beginner to advanced English. Amazing work!</p>
+                <div class="action-buttons">
+                    <button class="action-btn btn-know" onclick="resetProgress()">&#x1F504; Start Over</button>
+                    <button class="action-btn btn-speak" onclick="switchGame('flashcard')">&#x1F4DA; Review Flashcards</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // DATA: Learning Items (100+ items, easily expandable)
+        // ============================================
+        const learningItems = [
+            // Difficulty 1: Basic Words (Beginner)
+            { japanese: "\u308A\u3093\u3054", english: "apple", difficulty: 1, type: "word" },
+            { japanese: "\u72AC", english: "dog", difficulty: 1, type: "word" },
+            { japanese: "\u732B", english: "cat", difficulty: 1, type: "word" },
+            { japanese: "\u672C", english: "book", difficulty: 1, type: "word" },
+            { japanese: "\u6C34", english: "water", difficulty: 1, type: "word" },
+            { japanese: "\u8D64", english: "red", difficulty: 1, type: "word" },
+            { japanese: "\u9752", english: "blue", difficulty: 1, type: "word" },
+            { japanese: "\u5927\u304D\u3044", english: "big", difficulty: 1, type: "word" },
+            { japanese: "\u5C0F\u3055\u3044", english: "small", difficulty: 1, type: "word" },
+            { japanese: "\u5BB6", english: "house", difficulty: 1, type: "word" },
+            { japanese: "\u8ECA", english: "car", difficulty: 1, type: "word" },
+            { japanese: "\u53CB\u9054", english: "friend", difficulty: 1, type: "word" },
+            { japanese: "\u5B66\u6821", english: "school", difficulty: 1, type: "word" },
+            { japanese: "\u98DF\u3079\u308B", english: "eat", difficulty: 1, type: "word" },
+            { japanese: "\u98F2\u3080", english: "drink", difficulty: 1, type: "word" },
+            { japanese: "\u6B69\u304F", english: "walk", difficulty: 1, type: "word" },
+            { japanese: "\u8D70\u308B", english: "run", difficulty: 1, type: "word" },
+            { japanese: "\u898B\u308B", english: "see", difficulty: 1, type: "word" },
+            { japanese: "\u805E\u304F", english: "hear", difficulty: 1, type: "word" },
+            { japanese: "\u8A71\u3059", english: "speak", difficulty: 1, type: "word" },
+
+            // Difficulty 2: Basic Phrases
+            { japanese: "\u304A\u5143\u6C17\u3067\u3059\u304B", english: "How are you?", difficulty: 2, type: "phrase" },
+            { japanese: "\u3042\u308A\u304C\u3068\u3046", english: "Thank you", difficulty: 2, type: "phrase" },
+            { japanese: "\u304A\u306F\u3088\u3046\u3054\u3056\u3044\u307E\u3059", english: "Good morning", difficulty: 2, type: "phrase" },
+            { japanese: "\u3053\u3093\u306B\u3061\u306F", english: "Hello", difficulty: 2, type: "phrase" },
+            { japanese: "\u3055\u3088\u3046\u306A\u3089", english: "Goodbye", difficulty: 2, type: "phrase" },
+            { japanese: "\u3059\u307F\u307E\u305B\u3093", english: "Excuse me", difficulty: 2, type: "phrase" },
+            { japanese: "\u304A\u9858\u3044\u3057\u307E\u3059", english: "Please", difficulty: 2, type: "phrase" },
+            { japanese: "\u306F\u3044", english: "Yes", difficulty: 2, type: "word" },
+            { japanese: "\u3044\u3044\u3048", english: "No", difficulty: 2, type: "word" },
+            { japanese: "\u79C1\u306E\u540D\u524D\u306F", english: "My name is", difficulty: 2, type: "phrase" },
+            { japanese: "\u301C\u306F\u3069\u3053\u3067\u3059\u304B", english: "Where is", difficulty: 2, type: "phrase" },
+            { japanese: "\u301C\u304C\u597D\u304D\u3067\u3059", english: "I like", difficulty: 2, type: "phrase" },
+            { japanese: "\u301C\u304C\u5ACC\u3044\u3067\u3059", english: "I do not like", difficulty: 2, type: "phrase" },
+            { japanese: "\u301C\u3092\u304F\u3060\u3055\u3044", english: "Please give me", difficulty: 2, type: "phrase" },
+            { japanese: "\u301C\u306F\u3044\u304F\u3089\u3067\u3059\u304B", english: "How much is", difficulty: 2, type: "phrase" },
+            { japanese: "\u304A\u8179\u304C\u7A7A\u304D\u307E\u3057\u305F", english: "I am hungry", difficulty: 2, type: "phrase" },
+            { japanese: "\u5589\u304C\u6E07\u304D\u307E\u3057\u305F", english: "I am thirsty", difficulty: 2, type: "phrase" },
+            { japanese: "\u75B2\u308C\u307E\u3057\u305F", english: "I am tired", difficulty: 2, type: "phrase" },
+            { japanese: "\u697D\u3057\u307F\u3067\u3059", english: "I am excited", difficulty: 2, type: "phrase" },
+            { japanese: "\u5206\u304B\u308A\u307E\u305B\u3093", english: "I do not understand", difficulty: 2, type: "phrase" },
+
+            // Difficulty 3: Intermediate Sentences
+            { japanese: "\u4ECA\u65E5\u306F\u3044\u3044\u5929\u6C17\u3067\u3059\u306D", english: "The weather is nice today", difficulty: 3, type: "phrase" },
+            { japanese: "\u79C1\u306F\u65E5\u672C\u8A9E\u3092\u52C9\u5F37\u3057\u3066\u3044\u307E\u3059", english: "I am studying Japanese", difficulty: 3, type: "phrase" },
+            { japanese: "\u660E\u65E5\u5B66\u6821\u306B\u884C\u304D\u307E\u3059", english: "I will go to school tomorrow", difficulty: 3, type: "phrase" },
+            { japanese: "\u6628\u65E5\u6620\u753B\u3092\u898B\u307E\u3057\u305F", english: "I watched a movie yesterday", difficulty: 3, type: "phrase" },
+            { japanese: "\u3053\u306E\u672C\u306F\u3068\u3066\u3082\u9762\u767D\u3044\u3067\u3059", english: "This book is very interesting", difficulty: 3, type: "phrase" },
+            { japanese: "\u5F7C\u306F\u6BCE\u65E5\u30B8\u30E7\u30AE\u30F3\u30B0\u3057\u307E\u3059", english: "He goes jogging every day", difficulty: 3, type: "phrase" },
+            { japanese: "\u79C1\u306E\u8DA3\u5473\u306F\u97F3\u697D\u3092\u805E\u304F\u3053\u3068\u3067\u3059", english: "My hobby is listening to music", difficulty: 3, type: "phrase" },
+            { japanese: "\u99C5\u307E\u3067\u3069\u3046\u3084\u3063\u3066\u884C\u304D\u307E\u3059\u304B", english: "How do I get to the station", difficulty: 3, type: "phrase" },
+            { japanese: "\u9031\u672B\u306B\u4F55\u3092\u3057\u307E\u3059\u304B", english: "What will you do on the weekend", difficulty: 3, type: "phrase" },
+            { japanese: "\u65E5\u672C\u306B\u884C\u3063\u305F\u3053\u3068\u304C\u3042\u308A\u307E\u3059\u304B", english: "Have you ever been to Japan", difficulty: 3, type: "phrase" },
+            { japanese: "\u30B3\u30FC\u30D2\u30FC\u304B\u7D05\u8336\u304C\u6B32\u3057\u3044\u3067\u3059", english: "I want coffee or tea", difficulty: 3, type: "phrase" },
+            { japanese: "\u96FB\u8A71\u756A\u53F7\u3092\u6559\u3048\u3066\u304F\u3060\u3055\u3044", english: "Please tell me your phone number", difficulty: 3, type: "phrase" },
+            { japanese: "\u9045\u308C\u3066\u3059\u307F\u307E\u305B\u3093", english: "Sorry I am late", difficulty: 3, type: "phrase" },
+            { japanese: "\u624B\u4F1D\u3063\u3066\u3082\u3089\u3048\u307E\u3059\u304B", english: "Can you help me", difficulty: 3, type: "phrase" },
+            { japanese: "\u4F55\u6642\u3067\u3059\u304B", english: "What time is it", difficulty: 3, type: "phrase" },
+            { japanese: "\u4ECA\u65E5\u306F\u4F55\u66DC\u65E5\u3067\u3059\u304B", english: "What day is it today", difficulty: 3, type: "phrase" },
+            { japanese: "\u3053\u308C\u306F\u79C1\u306E\u5098\u3067\u3059", english: "This is my umbrella", difficulty: 3, type: "phrase" },
+            { japanese: "\u3042\u306E\u4EBA\u306F\u8AB0\u3067\u3059\u304B", english: "Who is that person", difficulty: 3, type: "phrase" },
+            { japanese: "\u306A\u305C\u305D\u3046\u601D\u3044\u307E\u3059\u304B", english: "Why do you think so", difficulty: 3, type: "phrase" },
+            { japanese: "\u3069\u3046\u3084\u3063\u3066\u305D\u308C\u3092\u4F5C\u308A\u307E\u3059\u304B", english: "How do you make that", difficulty: 3, type: "phrase" },
+
+            // Difficulty 4: Advanced Sentences
+            { japanese: "\u96E8\u304C\u964D\u3063\u3066\u3044\u308B\u306E\u3067\u3001\u51FA\u304B\u3051\u305F\u304F\u306A\u3044", english: "I do not want to go out because it is raining", difficulty: 4, type: "phrase" },
+            { japanese: "\u3082\u3057\u79C1\u304C\u541B\u306E\u7ACB\u5834\u306A\u3089\u3001\u305D\u3046\u306F\u3057\u306A\u3044", english: "If I were in your position I would not do that", difficulty: 4, type: "phrase" },
+            { japanese: "\u5F7C\u304C\u6765\u308B\u304B\u3069\u3046\u304B\u5206\u304B\u308A\u307E\u305B\u3093", english: "I do not know whether he will come or not", difficulty: 4, type: "phrase" },
+            { japanese: "\u305D\u306E\u554F\u984C\u306B\u3064\u3044\u3066\u8003\u3048\u3055\u305B\u3066\u304F\u3060\u3055\u3044", english: "Let me think about that problem", difficulty: 4, type: "phrase" },
+            { japanese: "\u5F7C\u5973\u306F\u30D4\u30A2\u30CE\u3092\u5F3E\u304F\u306E\u304C\u4E0A\u624B\u3067\u3059", english: "She is good at playing the piano", difficulty: 4, type: "phrase" },
+            { japanese: "\u79C1\u304C\u7740\u3044\u305F\u6642\u3001\u5F7C\u306F\u3082\u3046\u5E30\u3063\u3066\u3044\u307E\u3057\u305F", english: "When I arrived he had already left", difficulty: 4, type: "phrase" },
+            { japanese: "\u305D\u306E\u6620\u753B\u306F\u565B\u306B\u307B\u3069\u9762\u767D\u304F\u306A\u304B\u3063\u305F", english: "The movie was not as interesting as rumored", difficulty: 4, type: "phrase" },
+            { japanese: "\u5F7C\u306F\u82F1\u8A9E\u3092\u8A71\u305B\u308B\u3088\u3046\u306B\u306A\u308A\u307E\u3057\u305F", english: "He has become able to speak English", difficulty: 4, type: "phrase" },
+            { japanese: "\u4F55\u304C\u3042\u3063\u3066\u3082\u8AE6\u3081\u306A\u3044\u3067\u304F\u3060\u3055\u3044", english: "Please do not give up no matter what happens", difficulty: 4, type: "phrase" },
+            { japanese: "\u305D\u306E\u8A71\u3092\u805E\u3044\u3066\u3001\u9A5A\u304D\u307E\u3057\u305F", english: "I was surprised to hear that story", difficulty: 4, type: "phrase" },
+            { japanese: "\u79C1\u305F\u3061\u306F\u7D04\u675F\u306E\u6642\u9593\u306B\u9045\u308C\u3066\u3057\u307E\u3044\u307E\u3057\u305F", english: "We ended up being late for the appointment", difficulty: 4, type: "phrase" },
+            { japanese: "\u5F7C\u306F\u305D\u306E\u4ED5\u4E8B\u306B\u6700\u9069\u306A\u4EBA\u3060\u3068\u601D\u3044\u307E\u3059", english: "I think he is the most suitable person for the job", difficulty: 4, type: "phrase" },
+            { japanese: "\u305D\u306E\u672C\u3092\u8AAD\u307F\u7D42\u308F\u308B\u307E\u3067\u5BDD\u307E\u305B\u3093", english: "I will not sleep until I finish reading that book", difficulty: 4, type: "phrase" },
+            { japanese: "\u5F7C\u5973\u306F\u7B11\u9854\u3067\u79C1\u3092\u8FCE\u3048\u3066\u304F\u308C\u307E\u3057\u305F", english: "She welcomed me with a smile", difficulty: 4, type: "phrase" },
+            { japanese: "\u305D\u306E\u8A08\u753B\u306F\u5B9F\u73FE\u4E0D\u53EF\u80FD\u3060\u3068\u601D\u3044\u307E\u3059", english: "I think that plan is impossible to realize", difficulty: 4, type: "phrase" },
+            { japanese: "\u5F7C\u306F\u79C1\u306B\u9053\u3092\u6559\u3048\u3066\u304F\u308C\u307E\u3057\u305F", english: "He showed me the way", difficulty: 4, type: "phrase" },
+            { japanese: "\u305D\u306E\u554F\u984C\u3092\u89E3\u6C7A\u3059\u308B\u306E\u306B\u6642\u9593\u304C\u304B\u304B\u308A\u307E\u3057\u305F", english: "It took time to solve that problem", difficulty: 4, type: "phrase" },
+            { japanese: "\u79C1\u306F\u5F7C\u306E\u6210\u529F\u3092\u78BA\u4FE1\u3057\u3066\u3044\u307E\u3059", english: "I am confident in his success", difficulty: 4, type: "phrase" },
+            { japanese: "\u5F7C\u5973\u306F\u79C1\u306B\u79D8\u5BC6\u3092\u6253\u3061\u660E\u3051\u3066\u304F\u308C\u307E\u3057\u305F", english: "She confided her secret to me", difficulty: 4, type: "phrase" },
+            { japanese: "\u305D\u306E\u30CB\u30E5\u30FC\u30B9\u3092\u805E\u3044\u3066\u3001\u5B89\u5FC3\u3057\u307E\u3057\u305F", english: "I felt relieved to hear the news", difficulty: 4, type: "phrase" },
+
+            // Difficulty 5: Complex/Advanced
+            { japanese: "\u3082\u3057\u6642\u9593\u304C\u3042\u308C\u3070\u3001\u4E00\u7DD2\u306B\u98DF\u4E8B\u306B\u884C\u304D\u307E\u305B\u3093\u304B", english: "If you have time would you like to go eat together", difficulty: 5, type: "phrase" },
+            { japanese: "\u5F7C\u306F\u79C1\u304C\u60F3\u50CF\u3057\u3066\u3044\u305F\u3088\u308A\u3082\u512A\u3057\u304B\u3063\u305F\u3067\u3059", english: "He was kinder than I had imagined", difficulty: 5, type: "phrase" },
+            { japanese: "\u305D\u306E\u4F1A\u8B70\u306B\u51FA\u5E2D\u3057\u306A\u304B\u3063\u305F\u3053\u3068\u3092\u5F8C\u6094\u3057\u3066\u3044\u307E\u3059", english: "I regret not attending that meeting", difficulty: 5, type: "phrase" },
+            { japanese: "\u5F7C\u5973\u306F\u79C1\u304C\u77E5\u3063\u3066\u3044\u308B\u4E2D\u3067\u6700\u3082\u8CE2\u3044\u4EBA\u3067\u3059", english: "She is the smartest person I know", difficulty: 5, type: "phrase" },
+            { japanese: "\u305D\u306E\u5EFA\u7269\u304C\u5EFA\u3066\u3089\u308C\u308B\u524D\u306B\u3001\u3053\u3053\u306F\u516C\u5712\u3067\u3057\u305F", english: "Before that building was built this was a park", difficulty: 5, type: "phrase" },
+            { japanese: "\u79C1\u306F\u5F7C\u304C\u8A00\u3063\u305F\u3053\u3068\u3092\u4FE1\u3058\u308B\u3079\u304D\u3067\u3057\u305F", english: "I should have believed what he said", difficulty: 5, type: "phrase" },
+            { japanese: "\u305D\u306E\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u304C\u6210\u529F\u3057\u305F\u306E\u306F\u5F7C\u306E\u304A\u304B\u3052\u3067\u3059", english: "The project succeeded thanks to him", difficulty: 5, type: "phrase" },
+            { japanese: "\u5F7C\u5973\u306F\u5B50\u4F9B\u306E\u9803\u304B\u3089\u30D4\u30A2\u30CE\u3092\u5F3E\u3044\u3066\u3044\u307E\u3059", english: "She has been playing the piano since she was a child", difficulty: 5, type: "phrase" },
+            { japanese: "\u3082\u3063\u3068\u65E9\u304F\u6C17\u3065\u3044\u3066\u3044\u308C\u3070\u3001\u52A9\u3051\u3089\u308C\u305F\u306E\u306B", english: "If I had noticed sooner I could have helped", difficulty: 5, type: "phrase" },
+            { japanese: "\u5F7C\u306F\u81EA\u5206\u306E\u9593\u9055\u3044\u3092\u8A8D\u3081\u308B\u306E\u3092\u305F\u3081\u3089\u3044\u307E\u3057\u305F", english: "He hesitated to admit his mistake", difficulty: 5, type: "phrase" },
+            { japanese: "\u305D\u306E\u672C\u3092\u8AAD\u3081\u3070\u8AAD\u3080\u307B\u3069\u3001\u3082\u3063\u3068\u7406\u89E3\u3067\u304D\u308B\u3088\u3046\u306B\u306A\u308A\u307E\u3059", english: "The more I read that book the more I understand", difficulty: 5, type: "phrase" },
+            { japanese: "\u5F7C\u5973\u306F\u79C1\u306B\u4F55\u304C\u8D77\u3053\u3063\u305F\u304B\u3092\u8A73\u3057\u304F\u8AAC\u660E\u3057\u3066\u304F\u308C\u307E\u3057\u305F", english: "She explained to me in detail what had happened", difficulty: 5, type: "phrase" },
+            { japanese: "\u79C1\u305F\u3061\u306F\u305D\u306E\u554F\u984C\u306B\u3064\u3044\u3066\u8A71\u3057\u5408\u3046\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059", english: "We need to discuss that problem", difficulty: 5, type: "phrase" },
+            { japanese: "\u5F7C\u306F\u305D\u306E\u4ED5\u4E8B\u3092\u5F15\u304D\u53D7\u3051\u308B\u3053\u3068\u306B\u6C7A\u3081\u307E\u3057\u305F", english: "He decided to take on that job", difficulty: 5, type: "phrase" },
+            { japanese: "\u305D\u306E\u6620\u753B\u306F\u671F\u5F85\u3092\u88CF\u5207\u3089\u306A\u3044\u7D20\u6674\u3089\u3057\u3044\u4F5C\u54C1\u3067\u3057\u305F", english: "The movie was a wonderful work that lived up to expectations", difficulty: 5, type: "phrase" },
+            { japanese: "\u5F7C\u5973\u306F\u81EA\u5206\u306E\u610F\u898B\u3092\u306F\u3063\u304D\u308A\u3068\u8FF0\u3079\u307E\u3057\u305F", english: "She stated her opinion clearly", difficulty: 5, type: "phrase" },
+            { japanese: "\u79C1\u306F\u5F7C\u306E\u63D0\u6848\u306B\u53CD\u5BFE\u3059\u308B\u308F\u3051\u3067\u306F\u3042\u308A\u307E\u305B\u3093", english: "I am not opposed to his proposal", difficulty: 5, type: "phrase" },
+            { japanese: "\u305D\u306E\u5831\u544A\u66F8\u306F\u6765\u9031\u307E\u3067\u306B\u63D0\u51FA\u3057\u306A\u3051\u308C\u3070\u306A\u308A\u307E\u305B\u3093", english: "That report must be submitted by next week", difficulty: 5, type: "phrase" },
+            { japanese: "\u5F7C\u306F\u79C1\u306E\u52A9\u3051\u3092\u65AD\u308B\u3053\u3068\u306F\u3042\u308A\u307E\u305B\u3093\u3067\u3057\u305F", english: "He never refused my help", difficulty: 5, type: "phrase" },
+            { japanese: "\u305D\u306E\u7D4C\u9A13\u306F\u79C1\u306B\u3068\u3063\u3066\u5FD8\u308C\u3089\u308C\u306A\u3044\u3082\u306E\u306B\u306A\u308A\u307E\u3057\u305F", english: "That experience became unforgettable for me", difficulty: 5, type: "phrase" }
+        ];
+
+        // ============================================
+        // STATE MANAGEMENT
+        // ============================================
+        let gameState = {
+            masteredItems: [],
+            currentItemIndex: 0,
+            currentGame: 'flashcard',
+            streak: 0,
+            sessionCount: 0,
+            mcScore: 0,
+            mcTotal: 0,
+            typingScore: 0,
+            typingTotal: 0,
+            reorderScore: 0,
+            reorderTotal: 0,
+            currentSentence: [],
+            revealed: false
+        };
+
+        function loadProgress() {
+            const saved = localStorage.getItem('nihongoQuestProgress');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                gameState.masteredItems = parsed.masteredItems || [];
+                gameState.streak = parsed.streak || 0;
+            }
+        }
+
+        function saveProgress() {
+            localStorage.setItem('nihongoQuestProgress', JSON.stringify({
+                masteredItems: gameState.masteredItems,
+                streak: gameState.streak
+            }));
+        }
+
+        function resetProgress() {
+            if (confirm('Are you sure you want to reset all progress? This cannot be undone.')) {
+                gameState.masteredItems = [];
+                gameState.streak = 0;
+                gameState.sessionCount = 0;
+                saveProgress();
+                updateStats();
+                switchGame('flashcard');
+            }
+        }
+
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+        function getCurrentDifficulty() {
+            return Math.min(5, Math.floor(gameState.masteredItems.length / 5) + 1);
+        }
+
+        function getLevelName() {
+            const d = getCurrentDifficulty();
+            if (d <= 2) return { name: 'Beginner', class: 'level-beginner' };
+            if (d <= 4) return { name: 'Intermediate', class: 'level-intermediate' };
+            return { name: 'Advanced', class: 'level-advanced' };
+        }
+
+        function getAvailableItems() {
+            const maxDiff = getCurrentDifficulty();
+            return learningItems.filter(item => item.difficulty <= maxDiff);
+        }
+
+        function getUnmasteredItems() {
+            const available = getAvailableItems();
+            return available.filter(item => !gameState.masteredItems.includes(item.english));
+        }
+
+        function getRandomItem() {
+            const unmastered = getUnmasteredItems();
+            if (unmastered.length === 0) return null;
+            return unmastered[Math.floor(Math.random() * unmastered.length)];
+        }
+
+        function getRandomItems(count, exclude) {
+            const available = getAvailableItems().filter(item => item.english !== exclude);
+            const shuffled = [...available].sort(() => Math.random() - 0.5);
+            return shuffled.slice(0, count);
+        }
+
+        function shuffleArray(arr) {
+            const newArr = [...arr];
+            for (let i = newArr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
+            }
+            return newArr;
+        }
+
+        function normalizeText(text) {
+            return text.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
+        }
+
+        function similarity(str1, str2) {
+            const s1 = normalizeText(str1);
+            const s2 = normalizeText(str2);
+            if (s1 === s2) return 1;
+            const words1 = s1.split(/\s+/);
+            const words2 = s2.split(/\s+/);
+            const common = words1.filter(w => words2.includes(w));
+            return common.length / Math.max(words1.length, words2.length);
+        }
+
+        function renderDots(difficulty, elementId) {
+            const container = document.getElementById(elementId);
+            container.innerHTML = '';
+            for (let i = 1; i <= 5; i++) {
+                const dot = document.createElement('span');
+                dot.className = 'dot' + (i <= difficulty ? ' active' : '');
+                container.appendChild(dot);
+            }
+        }
+
+        function updateStats() {
+            const level = getLevelName();
+            const badge = document.getElementById('level-badge');
+            badge.textContent = level.name;
+            badge.className = 'level-badge ' + level.class;
+            document.getElementById('mastered-count').textContent = gameState.masteredItems.length;
+            document.getElementById('total-count').textContent = learningItems.length;
+            document.getElementById('streak-count').textContent = gameState.streak;
+            document.getElementById('completion-count').textContent = learningItems.length;
+        }
+
+        function showFeedback(elementId, message, type) {
+            const el = document.getElementById(elementId);
+            el.textContent = message;
+            el.className = 'feedback show ' + type;
+            setTimeout(() => {
+                el.className = 'feedback';
+            }, 3000);
+        }
+
+        function createConfetti() {
+            const colors = ['#FF6B6B', '#4ECDC4', '#FFE66D', '#2ECC71', '#F39C12', '#9B59B6'];
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 4000);
+            }
+        }
+
+        function checkCompletion() {
+            if (gameState.masteredItems.length >= learningItems.length) {
+                document.querySelectorAll('.hidden-section').forEach(el => el.classList.remove('active'));
+                document.getElementById('completion-screen').classList.add('active');
+                createConfetti();
+                return true;
+            }
+            return false;
+        }
+
+        // ============================================
+        // SPEECH API - SLOWER SPEAKING SPEED
+        // ============================================
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                // Slower speed for beginners: 0.7 (normal is 1.0)
+                utterance.rate = 0.7;
+                // Neutral pitch for clarity
+                utterance.pitch = 1.0;
+                window.speechSynthesis.speak(utterance);
+            } else {
+                showFeedback('fc-feedback', 'Speech synthesis not supported', 'info');
+            }
+        }
+
+        function speakCurrent() {
+            const item = getCurrentFlashcardItem();
+            if (item) speak(item.english);
+        }
+
+        function speakTypingTarget() {
+            const item = getCurrentTypingItem();
+            if (item) speak(item.english);
+        }
+
+        // Speech Recognition
+        let recognition = null;
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.lang = 'en-US';
+            recognition.continuous = false;
+            recognition.interimResults = false;
+
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                checkSpeechResult(transcript);
+                document.getElementById('mic-btn').classList.remove('listening');
+            };
+
+            recognition.onerror = function() {
+                showFeedback('fc-feedback', 'Speech recognition error. Please try again.', 'incorrect');
+                document.getElementById('mic-btn').classList.remove('listening');
+            };
+
+            recognition.onend = function() {
+                document.getElementById('mic-btn').classList.remove('listening');
+            };
+        } else {
+            document.getElementById('warning-banner').classList.add('show');
+        }
+
+        function startSpeechRecognition() {
+            if (!recognition) {
+                showFeedback('fc-feedback', 'Speech recognition not supported in your browser', 'info');
+                return;
+            }
+            document.getElementById('mic-btn').classList.add('listening');
+            recognition.start();
+        }
+
+        function checkSpeechResult(transcript) {
+            const item = getCurrentFlashcardItem();
+            if (!item) return;
+            const sim = similarity(transcript, item.english);
+            if (sim >= 0.6) {
+                showFeedback('fc-feedback', 'Great! You said: "' + transcript + '"', 'correct');
+                gameState.streak++;
+                updateStats();
+            } else {
+                showFeedback('fc-feedback', 'You said: "' + transcript + '" | Expected: "' + item.english + '"', 'incorrect');
+                gameState.streak = 0;
+                updateStats();
+            }
+        }
+
+        // ============================================
+        // FLASHCARD GAME
+        // ============================================
+        let currentFlashcardItem = null;
+
+        function getCurrentFlashcardItem() {
+            return currentFlashcardItem;
+        }
+
+        function loadFlashcard() {
+            if (checkCompletion()) return;
+            currentFlashcardItem = getRandomItem();
+            if (!currentFlashcardItem) {
+                showFeedback('fc-feedback', 'Level up! New words unlocked!', 'correct');
+                currentFlashcardItem = getRandomItem();
+            }
+            if (!currentFlashcardItem) return;
+
+            document.getElementById('fc-japanese').textContent = currentFlashcardItem.japanese;
+            document.getElementById('fc-english').textContent = currentFlashcardItem.english;
+            document.getElementById('fc-english').classList.add('hidden');
+            gameState.revealed = false;
+            renderDots(currentFlashcardItem.difficulty, 'flashcard-dots');
+            updateFlashcardProgress();
+        }
+
+        function revealAnswer() {
+            document.getElementById('fc-english').classList.remove('hidden');
+            gameState.revealed = true;
+            if (currentFlashcardItem) {
+                speak(currentFlashcardItem.english);
+            }
+        }
+
+        function markKnown() {
+            if (!currentFlashcardItem) return;
+            if (!gameState.masteredItems.includes(currentFlashcardItem.english)) {
+                gameState.masteredItems.push(currentFlashcardItem.english);
+                gameState.sessionCount++;
+                gameState.streak++;
+                saveProgress();
+                updateStats();
+                createConfetti();
+                showFeedback('fc-feedback', 'Mastered! (' + gameState.masteredItems.length + '/' + learningItems.length + ')', 'correct');
+                updateFlashcardProgress();
+                setTimeout(() => {
+                    if (!checkCompletion()) loadFlashcard();
+                }, 1500);
+            } else {
+                nextFlashcard();
+            }
+        }
+
+        function nextFlashcard() {
+            gameState.streak = 0;
+            updateStats();
+            loadFlashcard();
+        }
+
+        function updateFlashcardProgress() {
+            const sessionTarget = 5;
+            const progress = Math.min(100, (gameState.sessionCount % sessionTarget) / sessionTarget * 100);
+            document.getElementById('fc-progress-bar').style.width = progress + '%';
+            document.getElementById('fc-progress-text').textContent = (gameState.sessionCount % sessionTarget) + ' / ' + sessionTarget;
+        }
+
+        // ============================================
+        // MULTIPLE CHOICE GAME
+        // ============================================
+        let currentMCItem = null;
+
+        function loadMultipleChoice() {
+            if (checkCompletion()) return;
+            currentMCItem = getRandomItem();
+            if (!currentMCItem) {
+                showFeedback('mc-feedback', 'All available items mastered! Great job!', 'correct');
+                return;
+            }
+
+            document.getElementById('mc-japanese').textContent = currentMCItem.japanese;
+            renderDots(currentMCItem.difficulty, 'mc-dots');
+
+            // Get 3 wrong answers
+            const wrongAnswers = getRandomItems(3, currentMCItem.english);
+            const options = [currentMCItem, ...wrongAnswers];
+            const shuffled = shuffleArray(options);
+
+            const container = document.getElementById('mc-options');
+            container.innerHTML = '';
+            shuffled.forEach((item) => {
+                const btn = document.createElement('button');
+                btn.className = 'mc-option';
+                btn.textContent = item.english;
+                btn.onclick = () => checkMCAnswer(item.english, btn);
+                container.appendChild(btn);
+            });
+
+            document.getElementById('mc-feedback').className = 'feedback';
+        }
+
+        function checkMCAnswer(answer, btnElement) {
+            if (!currentMCItem) return;
+            const allOptions = document.querySelectorAll('.mc-option');
+            allOptions.forEach(opt => opt.classList.add('disabled'));
+
+            gameState.mcTotal++;
+            if (answer === currentMCItem.english) {
+                btnElement.classList.add('correct');
+                gameState.mcScore++;
+                gameState.streak++;
+                showFeedback('mc-feedback', 'Correct! Well done!', 'correct');
+                createConfetti();
+            } else {
+                btnElement.classList.add('incorrect');
+                allOptions.forEach(opt => {
+                    if (opt.textContent === currentMCItem.english) {
+                        opt.classList.add('correct');
+                    }
+                });
+                gameState.streak = 0;
+                showFeedback('mc-feedback', 'The correct answer was: "' + currentMCItem.english + '"', 'incorrect');
+            }
+            updateStats();
+            updateMCProgress();
+            setTimeout(() => {
+                if (!checkCompletion()) loadMultipleChoice();
+            }, 2000);
+        }
+
+        function updateMCProgress() {
+            document.getElementById('mc-score').textContent = gameState.mcScore + ' / ' + gameState.mcTotal;
+            const pct = gameState.mcTotal > 0 ? (gameState.mcScore / gameState.mcTotal * 100) : 0;
+            document.getElementById('mc-progress-bar').style.width = pct + '%';
+        }
+
+        // ============================================
+        // TYPING GAME
+        // ============================================
+        let currentTypingItem = null;
+
+        function getCurrentTypingItem() {
+            return currentTypingItem;
+        }
+
+        function loadTyping() {
+            if (checkCompletion()) return;
+            currentTypingItem = getRandomItem();
+            if (!currentTypingItem) return;
+
+            document.getElementById('typing-japanese').textContent = currentTypingItem.japanese;
+            document.getElementById('typing-input').value = '';
+            document.getElementById('typing-input').className = 'typing-input';
+            renderDots(currentTypingItem.difficulty, 'typing-dots');
+            document.getElementById('typing-feedback').className = 'feedback';
+        }
+
+        function handleTypingKeypress(event) {
+            if (event.key === 'Enter') {
+                checkTyping();
+            }
+        }
+
+        function checkTyping() {
+            if (!currentTypingItem) return;
+            const input = document.getElementById('typing-input');
+            const userAnswer = input.value.trim();
+            if (!userAnswer) return;
+
+            gameState.typingTotal++;
+            const sim = similarity(userAnswer, currentTypingItem.english);
+            const inputEl = document.getElementById('typing-input');
+
+            if (sim >= 0.8) {
+                inputEl.className = 'typing-input correct';
+                gameState.typingScore++;
+                gameState.streak++;
+                showFeedback('typing-feedback', 'Correct! Great typing!', 'correct');
+                createConfetti();
+            } else {
+                inputEl.className = 'typing-input incorrect';
+                gameState.streak = 0;
+                showFeedback('typing-feedback', 'Expected: "' + currentTypingItem.english + '"', 'incorrect');
+            }
+            updateStats();
+            updateTypingProgress();
+            setTimeout(() => {
+                if (!checkCompletion()) loadTyping();
+            }, 2000);
+        }
+
+        function updateTypingProgress() {
+            document.getElementById('typing-score').textContent = gameState.typingScore + ' / ' + gameState.typingTotal;
+            const pct = gameState.typingTotal > 0 ? (gameState.typingScore / gameState.typingTotal * 100) : 0;
+            document.getElementById('typing-progress-bar').style.width = pct + '%';
+        }
+
+        // ============================================
+        // SENTENCE REORDERING GAME
+        // ============================================
+        let currentReorderItem = null;
+        let builtSentence = [];
+
+        function loadReorder() {
+            if (checkCompletion()) return;
+            // Only use phrases/sentences (not single words)
+            const phraseItems = getAvailableItems().filter(item =>
+                item.type === 'phrase' && !gameState.masteredItems.includes(item.english)
+            );
+            if (phraseItems.length === 0) {
+                showFeedback('reorder-feedback', 'No sentences available at your level yet. Master more words first!', 'info');
+                return;
+            }
+            currentReorderItem = phraseItems[Math.floor(Math.random() * phraseItems.length)];
+            builtSentence = [];
+
+            document.getElementById('reorder-japanese').textContent = currentReorderItem.japanese;
+            renderDots(currentReorderItem.difficulty, 'reorder-dots');
+            updateSentenceDisplay();
+
+            // Create shuffled word cards
+            const words = currentReorderItem.english.split(/\s+/);
+            const shuffled = shuffleArray(words);
+            const pool = document.getElementById('word-pool');
+            pool.innerHTML = '';
+            shuffled.forEach((word, index) => {
+                const card = document.createElement('div');
+                card.className = 'word-card';
+                card.textContent = word;
+                card.dataset.word = word;
+                card.dataset.index = index;
+                card.onclick = () => addWordToSentence(word, card);
+                pool.appendChild(card);
+            });
+
+            document.getElementById('reorder-feedback').className = 'feedback';
+        }
+
+        function addWordToSentence(word, cardElement) {
+            builtSentence.push(word);
+            cardElement.classList.add('selected');
+            cardElement.style.pointerEvents = 'none';
+            cardElement.style.opacity = '0.4';
+            updateSentenceDisplay();
+        }
+
+        function updateSentenceDisplay() {
+            const display = document.getElementById('sentence-built');
+            if (builtSentence.length === 0) {
+                display.textContent = 'Click words below to build the sentence...';
+            } else {
+                display.textContent = builtSentence.join(' ');
+            }
+        }
+
+        function resetSentence() {
+            if (!currentReorderItem) return;
+            builtSentence = [];
+            updateSentenceDisplay();
+            // Reset all cards
+            document.querySelectorAll('.word-card').forEach(card => {
+                card.classList.remove('selected');
+                card.style.pointerEvents = 'auto';
+                card.style.opacity = '1';
+            });
+        }
+
+        function checkSentence() {
+            if (!currentReorderItem) return;
+            const targetWords = currentReorderItem.english.split
